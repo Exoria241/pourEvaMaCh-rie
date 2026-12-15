@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un chat pour toi ♥</title>
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#4A2545}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;overflow:hidden;color:var(--plum);font-family:'Gochi Hand','Comic Sans MS',cursive;background:linear-gradient(180deg,#FFD3E3 0%,#E6DBFF 55%,#CFF3E3 100%);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body::after{content:"";position:fixed;left:-20%;right:-20%;bottom:-18vh;height:30vh;background:#BFEBD9;border-radius:50% 50% 0 0;z-index:0}
+main{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:90px 16px 40px}
+svg{display:block;overflow:visible}
+
+/* jauge de cœurs */
+.prog{position:fixed;top:14px;left:0;right:0;display:flex;justify-content:center;gap:.4rem;font-size:1.7rem;z-index:5}
+.prog span{color:#fff;-webkit-text-stroke:1.5px var(--plum)}
+.prog span.on{color:#FF7FA8;animation:pop2 .5s}
+@keyframes pop2{50%{transform:scale(1.8)}}
+#snd{position:fixed;top:10px;right:10px;z-index:6;background:#fff;border:3px solid var(--plum);border-radius:50%;width:44px;height:44px;font-size:1.3rem;cursor:pointer}
+
+/* chat */
+.wrap{position:relative;width:min(380px,88vw);margin-top:60px;cursor:pointer;touch-action:none;outline:none}
+.wrap:focus-visible{outline:3px solid var(--plum);border-radius:2rem}
+.cat{width:100%;height:auto}
+.o{stroke:#4A2545;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.eh,.m2{display:none}
+.purr .eo,.purr .m1{display:none}.purr .eh,.purr .m2{display:block}
+.cheek{transition:opacity .3s}.purr .cheek{opacity:1}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.6s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.bodyg{transform-origin:150px 330px;animation:breathe 3.6s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.012,1.022)}}
+.tail{transform-origin:212px 275px;animation:wag 2.6s ease-in-out infinite}
+.purr .tail{animation-duration:.6s}
+@keyframes wag{50%{transform:rotate(-14deg)}}
+.head{transform-origin:150px 235px}
+.purr .head{animation:nuzzle .9s ease-in-out infinite}
+@keyframes nuzzle{0%,100%{transform:rotate(-3deg) translateY(2px)}50%{transform:rotate(3deg) translateY(5px)}}
+.purr .cat{animation:vib .09s linear infinite}
+@keyframes vib{25%{transform:translate(1.2px,-.8px)}75%{transform:translate(-1.2px,.8px)}}
+.jump .cat{animation:jump .9s}
+@keyframes jump{30%{transform:translateY(-70px) scale(1.04,.96)}55%{transform:scale(.96,1.05)}75%{transform:translateY(-18px)}}
+
+/* bulle */
+.bubble{position:absolute;left:50%;top:-56px;transform:translate(-50%,10px) scale(.6);width:max-content;max-width:300px;background:#fff;border:3px solid var(--plum);border-radius:1.2rem;padding:.35rem 1rem;font-size:1.5rem;line-height:1.2;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.3,1.6,.5,1);z-index:6}
+.bubble::after{content:"";position:absolute;left:50%;top:100%;width:12px;height:12px;background:#fff;border:solid var(--plum);border-width:0 3px 3px 0;transform:translate(-50%,-6px) rotate(45deg)}
+.bubble.on{opacity:1;transform:translate(-50%,0) scale(1)}
+
+.hint{margin-top:1.4rem;font-size:1.6rem;text-align:center;transition:opacity .5s;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(-7px)}}
+
+.hrt{position:fixed;pointer-events:none;z-index:30;animation:up 1.8s ease-out forwards}
+@keyframes up{to{transform:translate(var(--sx),-180px) scale(1.3) rotate(15deg);opacity:0}}
+.float{position:fixed;pointer-events:none;z-index:0;animation:rise linear infinite;opacity:.5}
+@keyframes rise{from{transform:translateY(105vh) rotate(0)}to{transform:translateY(-12vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}.float{display:none}}
+</style>
+</head>
+<body>
+
+<div class="prog" id="prog" aria-hidden="true"></div>
+<button id="snd" aria-label="Activer ou couper le son">🔊</button>
+
+<main>
+  <div class="wrap" id="wrap" tabindex="0" role="button" aria-label="Caresser le chat">
+    <div class="bubble" id="bub"></div>
+    <svg class="cat" viewBox="0 0 300 350" aria-hidden="true">
+      <ellipse cx="150" cy="330" rx="135" ry="20" fill="#FFB8CF" class="o"/>
+      <g class="tail">
+        <path d="M212 275C275 280 290 215 258 190" fill="none" stroke="#4A2545" stroke-width="30" stroke-linecap="round"/>
+        <path d="M212 275C275 280 290 215 258 190" fill="none" stroke="#FFC9A0" stroke-width="22" stroke-linecap="round"/>
+      </g>
+      <g class="bodyg">
+        <ellipse cx="150" cy="258" rx="88" ry="72" fill="#FFC9A0" class="o"/>
+        <path d="M68 240q14 4 18 14M70 270q12 2 18 10M232 240q-14 4-18 14M230 270q-12 2-18 10" fill="none" stroke="#E59A6B" stroke-width="5" stroke-linecap="round"/>
+        <ellipse cx="150" cy="276" rx="50" ry="42" fill="#FFF1E4"/>
+        <ellipse cx="110" cy="322" rx="28" ry="16" fill="#FFC9A0" class="o"/>
+        <ellipse cx="190" cy="322" rx="28" ry="16" fill="#FFC9A0" class="o"/>
+        <path d="M103 316v8M117 316v8M183 316v8M197 316v8" stroke="#4A2545" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <g class="head">
+        <path d="M62 112L58 40L118 78Z" fill="#FFC9A0" class="o"/><path d="M238 112L242 40L182 78Z" fill="#FFC9A0" class="o"/>
+        <path d="M72 98L70 58L102 80Z" fill="#FF9DBB"/><path d="M228 98L230 58L198 80Z" fill="#FF9DBB"/>
+        <ellipse cx="150" cy="150" rx="98" ry="82" fill="#FFC9A0" class="o"/>
+        <path d="M150 70v22M128 74l4 18M172 74l-4 18" stroke="#E59A6B" stroke-width="6" stroke-linecap="round"/>
+        <ellipse cx="150" cy="180" rx="34" ry="24" fill="#FFF1E4"/>
+        <ellipse class="cheek" cx="86" cy="172" rx="17" ry="10" fill="#FF8FB1" opacity=".65"/>
+        <ellipse class="cheek" cx="214" cy="172" rx="17" ry="10" fill="#FF8FB1" opacity=".65"/>
+        <g class="eo">
+          <ellipse class="eye" cx="108" cy="150" rx="9" ry="13" fill="#4A2545"/><ellipse class="eye" cx="192" cy="150" rx="9" ry="13" fill="#4A2545"/>
+          <circle cx="111" cy="145" r="3.5" fill="#fff"/><circle cx="195" cy="145" r="3.5" fill="#fff"/>
+        </g>
+        <g class="eh" fill="none" stroke="#4A2545" stroke-width="5" stroke-linecap="round">
+          <path d="M94 156Q108 136 122 156"/><path d="M178 156Q192 136 206 156"/>
+        </g>
+        <path d="M141 168L159 168L150 178Z" fill="#FF7FA8" class="o" stroke-width="3"/>
+        <g class="m1" fill="none" stroke="#4A2545" stroke-width="4" stroke-linecap="round"><path d="M150 178V184M150 184Q138 197 128 188M150 184Q162 197 172 188"/></g>
+        <g class="m2"><path d="M134 186Q150 214 166 186Z" fill="#8B2E4F" class="o" stroke-width="3"/><ellipse cx="150" cy="199" rx="8" ry="4.5" fill="#FF9DBB"/></g>
+        <path d="M62 170L22 160M62 180L20 184M238 170L278 160M238 180L280 184" stroke="#4A2545" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+  <p class="hint" id="hint">touche-moi, puis garde le doigt appuyé ♡</p>
+</main>
+
+<script>
+/* ✏️ À PERSONNALISER */
+const CFG = {
+  tap:   ["Miaou ♡", "Mrrp ?", "Encore !"],
+  purr:  ["prrrrr…", "prrr ♡", "hmmmm…", "prrrrr ♥"],
+  final: "Tu es la meilleure ♥"
+};
+
+const $ = s => document.querySelector(s);
+const wrap = $('#wrap'), bub = $('#bub'), hint = $('#hint'), prog = $('#prog');
+const cols = ['#FF7FA8', '#B79BFF', '#FFC93C', '#5DBB8A', '#FF9A62'];
+const N = 8;
+prog.innerHTML = '<span>♡</span>'.repeat(N);
+let p = 0, on = false, tick, t0 = 0, bt, done = false, soundOn = true, ac, pn;
+
+function say(t, ms = 1600) {
+  bub.textContent = t; bub.classList.add('on');
+  clearTimeout(bt); bt = setTimeout(() => bub.classList.remove('on'), ms);
+}
+function heart() {
+  const r = wrap.getBoundingClientRect(), s = document.createElement('span');
+  s.className = 'hrt';
+  s.textContent = ['♥', '♡', '♥', '✦'][Math.random() * 4 | 0];
+  s.style.cssText = `left:${r.left + r.width * (.22 + Math.random() * .56)}px;top:${r.top + r.height * .3}px;color:${cols[Math.random() * cols.length | 0]};--sx:${(Math.random() - .5) * 90}px;font-size:${18 + Math.random() * 18}px`;
+  document.body.appendChild(s);
+  setTimeout(() => s.remove(), 1900);
+}
+function setP(v) {
+  p = Math.min(100, v);
+  const f = Math.floor(p / 100 * N);
+  [...prog.children].forEach((h, i) => { if (i < f && h.textContent === '♡') { h.textContent = '♥'; h.classList.add('on'); } });
+  if (p >= 100 && !done) { done = true; celebrate(); }
+}
+function celebrate() {
+  wrap.classList.add('jump'); setTimeout(() => wrap.classList.remove('jump'), 1000);
+  say(CFG.final, 4500);
+  for (let i = 0; i < 40; i++) setTimeout(heart, i * 40);
+}
+
+/* ronronnement : bruit grave modulé à ~25 Hz */
+function startPurr() {
+  if (!soundOn) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+    const b = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(); src.buffer = b; src.loop = true;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380;
+    const g = ac.createGain(); g.gain.value = .4;
+    const lfo = ac.createOscillator(); lfo.frequency.value = 25;
+    const ld = ac.createGain(); ld.gain.value = .35; lfo.connect(ld); ld.connect(g.gain);
+    const m = ac.createGain(); m.gain.value = 0; m.gain.setTargetAtTime(.9, ac.currentTime, .12);
+    src.connect(lp); lp.connect(g); g.connect(m); m.connect(ac.destination);
+    src.start(); lfo.start(); pn = { src, lfo, m };
+  } catch (e) {}
+}
+function stopPurr() {
+  if (!pn) return;
+  const { src, lfo, m } = pn; pn = null;
+  m.gain.setTargetAtTime(0, ac.currentTime, .08);
+  setTimeout(() => { src.stop(); lfo.stop(); }, 400);
+}
+
+function start() {
+  if (on) return;
+  on = true; t0 = Date.now(); let n = 0;
+  wrap.classList.add('purr'); hint.style.opacity = 0; startPurr();
+  tick = setInterval(() => {
+    n++; setP(p + .9);
+    if (n % 2 === 0) heart();
+    if (n % 14 === 1) say(CFG.purr[Math.random() * CFG.purr.length | 0], 1400);
+    navigator.vibrate && navigator.vibrate(25);
+  }, 120);
+}
+function stop() {
+  if (!on) return;
+  on = false; clearInterval(tick);
+  wrap.classList.remove('purr'); stopPurr();
+  navigator.vibrate && navigator.vibrate(0);
+  if (Date.now() - t0 < 300) {
+    setP(p + 5);
+    for (let i = 0; i < 6; i++) setTimeout(heart, i * 60);
+    say(CFG.tap[Math.random() * CFG.tap.length | 0]);
+  }
+}
+wrap.addEventListener('pointerdown', e => { e.preventDefault(); start(); });
+addEventListener('pointerup', stop);
+addEventListener('pointercancel', stop);
+wrap.addEventListener('contextmenu', e => e.preventDefault());
+wrap.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); start(); } });
+wrap.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') stop(); });
+$('#snd').addEventListener('click', e => {
+  soundOn = !soundOn; e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
+  if (!soundOn) stopPurr();
+});
+
+/* particules de fond */
+['♥', '✦', '✿', '★', '♡'].forEach((ch, k) => { for (let i = 0; i < 3; i++) {
+  const s = document.createElement('span');
+  s.className = 'float'; s.textContent = ch;
+  s.style.cssText = `left:${Math.random() * 96}vw;font-size:${14 + Math.random() * 20}px;color:${cols[(k + i) % cols.length]};animation-duration:${14 + Math.random() * 16}s;animation-delay:-${Math.random() * 25}s`;
+  document.body.appendChild(s);
+} });
+</script>
+</body>
+</html>
